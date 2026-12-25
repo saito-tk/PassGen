@@ -1342,6 +1342,7 @@ private struct PasswordExamplesLessonView: View {
     @State private var lessonCharacters = 4
     @State private var lessonRate = 2
     @State private var separator = " "
+    @State private var showsJapanRanking = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private let examples = SecurityGuideExamples.shared
     private let topics = ["避けたい例", "長さ", "パスフレーズ"]
@@ -1370,6 +1371,7 @@ private struct PasswordExamplesLessonView: View {
     }
     private var weakContent: some View {
         Group {
+            japanPasswordRanking
             ForEach(examples.weakExamples, id: \.key) { example in
                 LessonPanel(title: example.title) {
                     GuideExampleValue(caption: "", value: example.value, identifier: "weak-value-\(example.key)")
@@ -1384,6 +1386,27 @@ private struct PasswordExamplesLessonView: View {
                 }
                 Text("大文字にする・末尾に1!を足す・aを@に置き換える。この変形も攻撃で試される候補です。文字種が揃っていても、無作為とは限りません。")
                     .font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+    }
+    private var japanPasswordRanking: some View {
+        LessonPanel(title: examples.JAPAN_RANKING_TITLE) {
+            DisclosureGroup("ランキングを見る", isExpanded: $showsJapanRanking) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(examples.JAPAN_RANKING_SCOPE).font(.footnote).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(examples.japanRanking2026.enumerated()), id: \.offset) { index, value in
+                            HStack(spacing: 12) {
+                                Text("\(index + 1)位").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                    .frame(minWidth: 36, alignment: .leading)
+                                GuideExampleValue(caption: "", value: value, identifier: "guide-japan-rank-\(index + 1)")
+                            }
+                        }
+                    }
+                    Text(examples.JAPAN_RANKING_ADVICE).font(.subheadline)
+                    Link("出典：NordPass（英語）", destination: URL(string: examples.JAPAN_RANKING_SOURCE)!)
+                        .font(.footnote)
+                }.padding(.top, 8)
             }
         }
     }

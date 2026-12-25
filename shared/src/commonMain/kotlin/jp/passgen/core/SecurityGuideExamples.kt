@@ -9,6 +9,14 @@ object SecurityGuideExamples {
     const val CODE = "482915"
     const val EXPECTED_URL = "https://account.example.com"
     const val LOOKALIKE_URL = "https://account.example.com.login-check.example.net"
+    const val JAPAN_RANKING_TITLE = "日本の流出パスワード 上位10件（2026年版）"
+    const val JAPAN_RANKING_SCOPE = "NordPassが2025年9月〜2026年9月の流出データを調べ、日本に分類したデータ内で多く見つかった順です。"
+    const val JAPAN_RANKING_ADVICE = "同じパスワードを使っていたら、サービスごとに異なる、長くランダムなものに変更しましょう。"
+    const val JAPAN_RANKING_SOURCE = "https://nordpass.com/most-common-passwords-list/"
+    val japanRanking2026 = listOf(
+        "pass1111", "asdf12345", "159753qq", "123456", "sakurazima",
+        "password", "admin", "12345678", "Onepiece1", "123456789"
+    )
     val weakExamples = listOf(
         WeakPasswordExample("word", "よくある単語", "password", "単語そのものは、攻撃で最初に試されやすい候補です。"),
         WeakPasswordExample("sequence", "連番", "12345678", "文字数があっても、並びが決まっています。"),

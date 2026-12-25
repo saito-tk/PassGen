@@ -53,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 }
 
 @Composable private fun WeakPasswordExamples() {
+    JapanPasswordRanking()
     SecurityGuideExamples.weakExamples.forEach { example ->
         LessonPanel(example.title) {
             GuideExampleValue("", example.value, "weak-value-${example.key}")
@@ -65,6 +66,35 @@ import androidx.compose.runtime.saveable.rememberSaveable
             GuideExampleValue(if (index == 0) "元の単語" else "変形した例", value, "weak-mutation-$index")
         }
         Text("大文字にする・末尾に1!を足す・aを@に置き換える。この変形も攻撃で試される候補です。文字種が揃っていても、無作為とは限りません。", style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable private fun JapanPasswordRanking() {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    LessonPanel(SecurityGuideExamples.JAPAN_RANKING_TITLE) {
+        OutlinedButton(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.semantics { testTag = "guide-japan-ranking" }
+        ) {
+            Text(if (expanded) "ランキングを閉じる" else "ランキングを見る")
+            Spacer(Modifier.width(8.dp))
+            AppIcon(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more)
+        }
+        if (expanded) {
+            Text(SecurityGuideExamples.JAPAN_RANKING_SCOPE, style = MaterialTheme.typography.bodySmall)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SecurityGuideExamples.japanRanking2026.forEachIndexed { index, value ->
+                    val rank = index + 1
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(rank.toString() + "位", Modifier.widthIn(min = 36.dp),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        GuideExampleValue("", value, "guide-japan-rank-$rank")
+                    }
+                }
+            }
+            Text(SecurityGuideExamples.JAPAN_RANKING_ADVICE, style = MaterialTheme.typography.bodyMedium)
+            GuideLink("出典：NordPass（英語）", SecurityGuideExamples.JAPAN_RANKING_SOURCE)
+        }
     }
 }
 

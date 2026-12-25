@@ -805,6 +805,18 @@ class GeneratorUiTest {
         val choices = (0..2).map { rule.onNodeWithTag("password-topic-$it").getUnclippedBoundsInRoot() }
         assertEquals(choices[0].bottom - choices[0].top, choices[1].bottom - choices[1].top)
         assertEquals(choices[0].bottom - choices[0].top, choices[2].bottom - choices[2].top)
+        val ranking = rule.onNodeWithTag("guide-japan-ranking")
+        rule.onNodeWithTag("guide-japan-rank-1").assertDoesNotExist()
+        ranking.performClick()
+        listOf("pass1111", "asdf12345", "159753qq", "123456", "sakurazima",
+            "password", "admin", "12345678", "Onepiece1", "123456789").forEachIndexed { index, expected ->
+            rule.onNodeWithTag("guide-japan-rank-" + (index + 1)).performScrollTo().assertTextEquals(expected)
+        }
+        rule.onNodeWithText("出典：NordPass（英語）").performScrollTo().assertIsDisplayed()
+        ranking.performScrollTo()
+        saveGuideScreenshot("password-japan-ranking.png")
+        ranking.performClick()
+        rule.onNodeWithTag("guide-japan-rank-1").assertDoesNotExist()
         for (sample in jp.passgen.core.SecurityGuideExamples.weakExamples) {
             rule.onNodeWithTag("weak-value-${sample.key}").performScrollTo().assertTextEquals(sample.value)
         }

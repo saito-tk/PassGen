@@ -741,6 +741,18 @@ final class PassgenUITests: XCTestCase {
         bringGuideElementIntoView(link, surface: guide); link.tap()
         XCTAssertTrue(app.navigationBars["パスワードを例で見る"].waitForExistence(timeout: 3))
         let scroll = app.scrollViews["password-examples-scroll"]
+        let ranking = app.buttons["ランキングを見る"]
+        XCTAssertFalse(app.staticTexts["guide-japan-rank-1"].exists)
+        ranking.tap()
+        XCTAssertTrue(app.staticTexts["guide-japan-rank-1"].waitForExistence(timeout: 3))
+        let rankedValues = ["pass1111", "asdf12345", "159753qq", "123456", "sakurazima",
+                            "password", "admin", "12345678", "Onepiece1", "123456789"]
+        for (index, expected) in rankedValues.enumerated() {
+            XCTAssertEqual(app.staticTexts["guide-japan-rank-\(index + 1)"].label, expected)
+        }
+        saveGuideExampleScreenshot(app, "Japan 2026 password ranking")
+        ranking.tap()
+        XCTAssertFalse(app.staticTexts["guide-japan-rank-1"].exists)
         XCTAssertEqual(app.staticTexts["weak-value-word"].label, "password")
         XCTAssertEqual(app.staticTexts["weak-value-sequence"].label, "12345678")
         saveGuideExampleScreenshot(app, "Concrete weak passwords")

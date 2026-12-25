@@ -1839,79 +1839,80 @@ private struct AuthenticationFactorsLessonView: View {
     init(initialExample: AuthExample = .app) { _example = State(initialValue: initialExample) }
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        VStack(spacing: 0) {
-            Text("2段階は「手順」、2要素は「種類」。").font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 8)
-            Picker("比較する例", selection: $example) {
-                ForEach(AuthExample.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-            }.pickerStyle(.segmented).padding(.horizontal, 16).padding(.vertical, 10)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(example.title).font(.title3.weight(.semibold))
-                    HStack(alignment: .top, spacing: 10) {
-                        authMetric("確認の流れ", example.steps)
-                        authMetric("要素の種類", example.factors)
-                    }
-                    LessonPanel(title: example == .passkey ? "鍵を使うときに、本人確認" : "確認を順番に重ねる") {
-                        if typeSize.isAccessibilitySize {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                factorOverview
+                Text("2段階は、本人確認の手順が2つあること。2要素は、上の3種類から異なる2つを使うことです。")
+                    .font(.subheadline)
+                Picker("比較する例", selection: $example) {
+                    ForEach(AuthExample.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }.pickerStyle(.segmented)
+                Text(example.title).font(.title3.weight(.semibold))
+                HStack(alignment: .top, spacing: 10) {
+                    authMetric("確認の流れ", example.steps)
+                    authMetric("要素の種類", example.factors)
+                }
+                LessonPanel(title: example == .passkey ? "鍵を使うときに、本人確認" : "確認を順番に重ねる") {
+                    if typeSize.isAccessibilitySize {
+                        AuthStepCard(title: example.first, factor: example.firstFactor)
+                        connector.frame(maxWidth: .infinity)
+                        AuthStepCard(title: example.second, factor: example.secondFactor)
+                    } else {
+                        HStack(spacing: 8) {
                             AuthStepCard(title: example.first, factor: example.firstFactor)
-                            connector.frame(maxWidth: .infinity)
+                            connector
                             AuthStepCard(title: example.second, factor: example.secondFactor)
-                        } else {
-                            HStack(spacing: 8) {
-                                AuthStepCard(title: example.first, factor: example.firstFactor)
-                                connector
-                                AuthStepCard(title: example.second, factor: example.secondFactor)
-                            }
                         }
-                        Text(example.result).font(.headline).foregroundStyle(Color.passgenAccent).accessibilityIdentifier("auth-outcome")
                     }
-                    Text(example.explanation).font(.subheadline)
-                    if example == .passkey {
-                        Text("この例は利用時の本人確認が必須の構成です。PINなら「所持＋知識」になります。すべてのパスキーが常に2要素として扱われるわけではなく、サービスの要求と実装によります。").font(.caption)
-                    }
-                    LessonPanel(title: "名前だけで、強さは決まりません") {
-                        Text("「2段階認証」という名前で2要素を使うサービスもあります。何を組み合わせ、どの攻撃を防げるかを確認しましょう。").font(.subheadline)
-                    }
-                    DisclosureGroup("3つの要素とは？") {
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(AuthFactor.allCases, id: \.self) { factor in
-                                HStack(alignment: .top, spacing: 12) {
-                                    Text(factor.rawValue).font(.subheadline.weight(.semibold)).foregroundStyle(factor.color)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(factor.meaning).font(.subheadline)
-                                        Text(factor.examples).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                            Text("生体情報は通常、機器の鍵を使うための本人確認に使います。顔や指紋だけを単独でネットの相手へ証明するものではありません。2種類以上なら「多要素認証（MFA）」と呼びます。").font(.caption)
-                        }.padding(.top, 12)
-                    }.font(.subheadline.weight(.semibold))
-                    DisclosureGroup("どれを設定したらいい？") {
-                        VStack(alignment: .leading, spacing: 12) {
-                            authMethod("パスキー・FIDOセキュリティキー", "正規のサイトと結び付き、偽サイトへ認証情報を渡す攻撃に強い方式です。同期先・復旧方法も確認しましょう。")
-                            authMethod("認証アプリの一時コード", "パスワードだけの認証に保護を追加できます。ただし偽サイトへのコード入力で盗まれることがあります。")
-                            authMethod("SMSの一時コード", "追加の保護になりますが、電話番号の乗っ取りや偽サイトに弱い面があります。ほかの方法も選べるか確認しましょう。")
-                            Divider()
-                            Text("心当たりのない認証要求は承認せず、コードを人に教えないでください。復旧コードは安全に保管し、機種変更前に引き継ぎ方法を確認しましょう。").font(.caption)
-                            Link("Googleの2段階認証ガイド", destination: URL(string: "https://support.google.com/accounts/answer/185839?hl=ja")!)
-                            Link("Appleのパスキー解説", destination: URL(string: "https://support.apple.com/ja-jp/guide/iphone/iphf538ea8d0/ios")!)
-                            Link("Googleのパスキーガイド", destination: URL(string: "https://support.google.com/accounts/answer/13548313?hl=ja")!)
-                        }.padding(.top, 12)
-                    }.font(.subheadline.weight(.semibold))
-                    Divider()
-                    DisclosureGroup("根拠を読む（英語）") {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Link("NIST：要素の分類", destination: URL(string: "https://pages.nist.gov/800-63-4/sp800-63/model/")!)
-                            Link("NCSC：2段階認証の呼び方", destination: URL(string: "https://www.ncsc.gov.uk/guidance/setting-2-step-verification-2sv")!)
-                            Link("FIDO：パスキーと本人確認", destination: URL(string: "https://fidoalliance.org/passkeys/")!)
-                            Link("OWASP：認証方式ごとの特徴", destination: URL(string: "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html")!)
-                        }.font(.subheadline).padding(.top, 10)
-                    }.font(.caption.weight(.semibold))
-                }.padding(16).frame(maxWidth: 760).frame(maxWidth: .infinity)
-            }.id(example)
-        }.background(Color(uiColor: .systemGroupedBackground))
+                    Text(example.result).font(.headline).foregroundStyle(Color.passgenAccent).accessibilityIdentifier("auth-outcome")
+                }
+                Text(example.explanation).font(.subheadline)
+                if example == .passkey {
+                    Text("この例は利用時の本人確認が必須の構成です。PINなら「所持＋知識」になります。すべてのパスキーが常に2要素として扱われるわけではなく、サービスの要求と実装によります。").font(.caption)
+                }
+                LessonPanel(title: "名前だけで、強さは決まりません") {
+                    Text("「2段階認証」という名前で2要素を使うサービスもあります。何を組み合わせ、どの攻撃を防げるかを確認しましょう。").font(.subheadline)
+                    Text("異なる種類を2つ以上使う認証は、多要素認証（MFA）と呼びます。").font(.caption).foregroundStyle(.secondary)
+                }
+                DisclosureGroup("どれを設定したらいい？") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        authMethod("パスキー・FIDOセキュリティキー", "正規のサイトと結び付き、偽サイトへ認証情報を渡す攻撃に強い方式です。同期先・復旧方法も確認しましょう。")
+                        authMethod("認証アプリの一時コード", "パスワードだけの認証に保護を追加できます。ただし偽サイトへのコード入力で盗まれることがあります。")
+                        authMethod("SMSの一時コード", "追加の保護になりますが、電話番号の乗っ取りや偽サイトに弱い面があります。ほかの方法も選べるか確認しましょう。")
+                        Divider()
+                        Text("心当たりのない認証要求は承認せず、コードを人に教えないでください。復旧コードは安全に保管し、機種変更前に引き継ぎ方法を確認しましょう。").font(.caption)
+                        Link("Googleの2段階認証ガイド", destination: URL(string: "https://support.google.com/accounts/answer/185839?hl=ja")!)
+                        Link("Appleのパスキー解説", destination: URL(string: "https://support.apple.com/ja-jp/guide/iphone/iphf538ea8d0/ios")!)
+                        Link("Googleのパスキーガイド", destination: URL(string: "https://support.google.com/accounts/answer/13548313?hl=ja")!)
+                    }.padding(.top, 12)
+                }.font(.subheadline.weight(.semibold))
+                Divider()
+                DisclosureGroup("根拠を読む（英語）") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Link("NIST：要素の分類", destination: URL(string: "https://pages.nist.gov/800-63-4/sp800-63/model/")!)
+                        Link("NCSC：2段階認証の呼び方", destination: URL(string: "https://www.ncsc.gov.uk/guidance/setting-2-step-verification-2sv")!)
+                        Link("FIDO：パスキーと本人確認", destination: URL(string: "https://fidoalliance.org/passkeys/")!)
+                        Link("OWASP：認証方式ごとの特徴", destination: URL(string: "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html")!)
+                    }.font(.subheadline).padding(.top, 10)
+                }.font(.caption.weight(.semibold))
+            }.padding(16).frame(maxWidth: 760).frame(maxWidth: .infinity)
+        }.accessibilityIdentifier("authentication-lesson-scroll")
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("2要素と2段階").navigationBarTitleDisplayMode(.inline)
+    }
+    private var factorOverview: some View {
+        LessonPanel(title: "本人確認に使う3つの要素") {
+            ForEach(AuthFactor.allCases, id: \.self) { factor in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(factor.rawValue).font(.subheadline.weight(.semibold)).foregroundStyle(factor.color)
+                        .fixedSize(horizontal: true, vertical: false)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(factor.meaning).font(.subheadline)
+                        Text(factor.examples).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
     }
     private var connector: some View { Text(example == .passkey ? "＋" : typeSize.isAccessibilitySize ? "↓" : "→").font(.headline).accessibilityHidden(true) }
     private func authMetric(_ caption: String, _ value: String) -> some View {

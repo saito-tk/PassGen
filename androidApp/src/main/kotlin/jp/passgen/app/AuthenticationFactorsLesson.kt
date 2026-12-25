@@ -10,9 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.layout.FoldingFeature
 
@@ -50,40 +48,44 @@ private enum class AuthExample(val tab: String, val title: String, val first: St
                 Spacer(Modifier.width(8.dp))
                 Text("2要素と2段階", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             }
-            Text("2段階は「手順」、2要素は「種類」。", style = MaterialTheme.typography.titleMedium)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(vertical = 10.dp).height(IntrinsicSize.Min)) {
-                AuthExample.entries.forEachIndexed { index, item ->
-                    SegmentedButton(example == item, { example = item }, shape = SegmentedButtonDefaults.itemShape(index, 3),
-                        modifier = Modifier.fillMaxHeight().semantics { testTag = "auth-example-$index" }) { Text(item.tab) }
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                AuthFactorOverview()
+                Text("2段階は、本人確認の手順が2つあること。2要素は、上の3種類から異なる2つを使うことです。",
+                    style = MaterialTheme.typography.bodyMedium)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    AuthExample.entries.forEachIndexed { index, item ->
+                        SegmentedButton(example == item, { example = item }, shape = SegmentedButtonDefaults.itemShape(index, AuthExample.entries.size),
+                            modifier = Modifier.fillMaxHeight().semantics { testTag = "auth-example-$index" }) { Text(item.tab) }
+                    }
                 }
-            }
-            key(example) {
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(example.title, style = MaterialTheme.typography.titleLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        AuthMetric("確認の流れ", example.steps, Modifier.weight(1f))
-                        AuthMetric("要素の種類", example.factors, Modifier.weight(1f))
-                    }
-                    LessonPanel(if (example == AuthExample.PASSKEY) "鍵を使うときに、本人確認" else "確認を順番に重ねる") {
-                        if (density.fontScale >= 1.5f) {
-                            AuthStep(example.first, example.firstFactor, Modifier.fillMaxWidth())
-                            Text(if (example == AuthExample.PASSKEY) "＋" else "↓", Modifier.align(Alignment.CenterHorizontally))
-                            AuthStep(example.second, example.secondFactor, Modifier.fillMaxWidth())
-                        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AuthStep(example.first, example.firstFactor, Modifier.weight(1f))
-                            Text(if (example == AuthExample.PASSKEY) "＋" else "→")
-                            AuthStep(example.second, example.secondFactor, Modifier.weight(1f))
-                        }
-                        Text(example.result, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.semantics { testTag = "auth-outcome" })
-                    }
-                    Text(example.explanation, style = MaterialTheme.typography.bodyMedium)
-                    if (example == AuthExample.PASSKEY) Text("この例は利用時の本人確認が必須の構成です。PINなら「所持＋知識」になります。すべてのパスキーが常に2要素として扱われるわけではなく、サービスの要求と実装によります。", style = MaterialTheme.typography.bodySmall)
-                    LessonPanel("名前だけで、強さは決まりません") {
-                        Text("「2段階認証」という名前で2要素を使うサービスもあります。何を組み合わせ、どの攻撃を防げるかを確認しましょう。", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    AuthDetails()
+                Text(example.title, style = MaterialTheme.typography.titleLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AuthMetric("確認の流れ", example.steps, Modifier.weight(1f))
+                    AuthMetric("要素の種類", example.factors, Modifier.weight(1f))
                 }
+                LessonPanel(if (example == AuthExample.PASSKEY) "鍵を使うときに、本人確認" else "確認を順番に重ねる") {
+                    if (density.fontScale >= 1.5f) {
+                        AuthStep(example.first, example.firstFactor, Modifier.fillMaxWidth())
+                        Text(if (example == AuthExample.PASSKEY) "＋" else "↓", Modifier.align(Alignment.CenterHorizontally))
+                        AuthStep(example.second, example.secondFactor, Modifier.fillMaxWidth())
+                    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AuthStep(example.first, example.firstFactor, Modifier.weight(1f))
+                        Text(if (example == AuthExample.PASSKEY) "＋" else "→")
+                        AuthStep(example.second, example.secondFactor, Modifier.weight(1f))
+                    }
+                    Text(example.result, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { testTag = "auth-outcome" })
+                }
+                Text(example.explanation, style = MaterialTheme.typography.bodyMedium)
+                if (example == AuthExample.PASSKEY) Text("この例は利用時の本人確認が必須の構成です。PINなら「所持＋知識」になります。すべてのパスキーが常に2要素として扱われるわけではなく、サービスの要求と実装によります。", style = MaterialTheme.typography.bodySmall)
+                LessonPanel("名前だけで、強さは決まりません") {
+                    Text("「2段階認証」という名前で2要素を使うサービスもあります。何を組み合わせ、どの攻撃を防げるかを確認しましょう。", style = MaterialTheme.typography.bodyMedium)
+                    Text("異なる種類を2つ以上使う認証は、多要素認証（MFA）と呼びます。", style = MaterialTheme.typography.bodySmall)
+                }
+                AuthDetails()
             }
         }
     }
@@ -113,20 +115,24 @@ private enum class AuthExample(val tab: String, val title: String, val first: St
     }
 }
 
-@Composable private fun AuthDetails() {
-    var factors by remember { mutableStateOf(false) }
-    var methods by remember { mutableStateOf(false) }
-    var sources by remember { mutableStateOf(false) }
-    OutlinedButton({ factors = !factors }, Modifier.fillMaxWidth().semantics { testTag = "auth-factors" }) { Text("3つの要素とは？") }
-    if (factors) LessonPanel("異なる種類を組み合わせる") {
+@Composable private fun AuthFactorOverview() {
+    LessonPanel("本人確認に使う3つの要素") {
         AuthFactor.entries.forEach { factor ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(factor.title, style = MaterialTheme.typography.titleSmall, color = factorColor(factor))
-                Column { Text(factor.meaning, style = MaterialTheme.typography.bodyMedium); Text(factor.examples, style = MaterialTheme.typography.bodySmall) }
+                Text(factor.title, style = MaterialTheme.typography.titleSmall, color = factorColor(factor),
+                    modifier = Modifier.alignByBaseline())
+                Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(factor.meaning, style = MaterialTheme.typography.bodyMedium)
+                    Text(factor.examples, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-        Text("生体情報は通常、機器の鍵を使うための本人確認に使います。顔や指紋だけを単独でネットの相手へ証明するものではありません。2種類以上なら「多要素認証（MFA）」と呼びます。", style = MaterialTheme.typography.bodySmall)
     }
+}
+
+@Composable private fun AuthDetails() {
+    var methods by remember { mutableStateOf(false) }
+    var sources by remember { mutableStateOf(false) }
     OutlinedButton({ methods = !methods }, Modifier.fillMaxWidth().semantics { testTag = "auth-methods" }) { Text("どれを設定したらいい？") }
     if (methods) LessonPanel("対応している方法から選ぶ") {
         Text("パスキー・FIDOセキュリティキー", style = MaterialTheme.typography.titleSmall)
@@ -141,7 +147,6 @@ private enum class AuthExample(val tab: String, val title: String, val first: St
         GuideLink("Appleのパスキー解説", "https://support.apple.com/ja-jp/guide/iphone/iphf538ea8d0/ios")
         GuideLink("Googleのパスキーガイド", "https://support.google.com/accounts/answer/13548313?hl=ja")
     }
-    val uri = LocalUriHandler.current
     TextButton({ sources = !sources }) { Text("根拠を読む（英語）") }
     if (sources) {
         listOf("NIST：要素の分類" to "https://pages.nist.gov/800-63-4/sp800-63/model/",

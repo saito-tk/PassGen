@@ -774,23 +774,27 @@ class GeneratorUiTest {
         allowGuideScreenshots()
         rule.onNodeWithTag("safety-settings").performClick(); rule.onNodeWithTag("security-guide").performClick()
         rule.onNodeWithTag("authentication-guide").performScrollTo().performClick()
+        val tabs = (0..2).map { rule.onNodeWithTag("auth-example-$it") }
+        for (example in listOf("パスワード・PIN", "認証アプリ・セキュリティキー", "指紋・顔")) {
+            val row = rule.onNodeWithText(example).assertIsDisplayed()
+            assertTrue(row.getUnclippedBoundsInRoot().bottom < tabs[0].getUnclippedBoundsInRoot().top)
+        }
+        saveGuideScreenshot("auth-factor-overview.png")
         rule.onNodeWithTag("auth-steps").assertTextEquals("2段階")
         rule.onNodeWithTag("auth-count").assertTextEquals("2種類")
-        val choices = (0..2).map { rule.onNodeWithTag("auth-example-$it").getUnclippedBoundsInRoot() }
+        val choices = tabs.map { it.getUnclippedBoundsInRoot() }
         assertTrue("Example buttons must align even at large font sizes", choices.all { kotlin.math.abs(((it.bottom - it.top) - (choices.first().bottom - choices.first().top)).value) < 1f })
         rule.onNodeWithTag("auth-outcome").assertTextEquals("2段階で、異なる2つの要素を確認します。")
-        saveGuideScreenshot("auth-app.png")
-        rule.onNodeWithTag("auth-example-0").performClick()
+        tabs[0].performScrollTo().performClick()
         rule.onNodeWithTag("auth-steps").assertTextEquals("2段階")
         rule.onNodeWithTag("auth-count").assertTextEquals("1種類")
         rule.onNodeWithTag("auth-outcome").assertTextEquals("2回確認しても、2要素にはなりません。")
-        rule.onNodeWithTag("auth-example-2").performClick()
+        tabs[2].performScrollTo().performClick()
         rule.onNodeWithTag("auth-steps").assertTextEquals("一連の操作")
         rule.onNodeWithTag("auth-count").assertTextEquals("2種類")
         rule.onNodeWithTag("auth-outcome").assertTextEquals("一連の操作で、複数の要素を確認できます。")
+        rule.onNodeWithTag("auth-outcome").performScrollTo()
         saveGuideScreenshot("auth-passkey.png")
-        rule.onNodeWithTag("auth-factors").performScrollTo().performClick()
-        rule.onNodeWithText("知っていること").assertExists()
         rule.onNodeWithTag("auth-methods").performScrollTo().performClick()
         rule.onNodeWithText("SMSの一時コード").assertExists()
         rule.onNodeWithTag("auth-back").performClick()
